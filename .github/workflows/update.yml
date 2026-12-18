@@ -1,0 +1,57 @@
+name: Update agent-switch
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api repos/galawaydude/agent-switch/releases/latest --jq .tag_name)
+          latest=${latest#v}
+          current=$(sed -nE 's|.*/download/v([^/]+)/.*|\1|p' Formula/agent-switch.rb)
+          echo "latest=$latest current=$current"
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+          echo "new=$([ "$latest" != "$current" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Point the formula at it
+        if: steps.release.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          url="https://github.com/galawaydude/agent-switch/releases/download/v$VERSION/agent-switch-$VERSION.tgz"
+          sha=$(curl -fsSL "$url" | sha256sum | cut -d' ' -f1)
+          sed -i -E "s|^  url \".*\"|  url \"$url\"|; s|^  sha256 \".*\"|  sha256 \"$sha\"|" Formula/agent-switch.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "agent-switch $VERSION"
+      - name: Install and test it
+        if: steps.release.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew tap galawaydude/tap "$GITHUB_WORKSPACE"
+          brew install galawaydude/tap/agent-switch
+          brew test galawaydude/tap/agent-switch
+          agent-switch --version | grep -F "$VERSION"
+      - name: Publish
+        if: steps.release.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push
+          gh workflow run test.yml --ref main
