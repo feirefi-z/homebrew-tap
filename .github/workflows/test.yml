@@ -18,8 +18,8 @@ jobs:
       - name: Install from this tap
         run: |
           if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
-          brew tap galawaydude/tap "$GITHUB_WORKSPACE"
-          brew install galawaydude/tap/agent-switch
-          brew test galawaydude/tap/agent-switch
-          brew audit --strict galawaydude/tap/agent-switch || true
+          brew tap feirefi-z/tap "$GITHUB_WORKSPACE"
+          brew install feirefi-z/tap/agent-switch
+          brew test feirefi-z/tap/agent-switch
+          brew audit --strict feirefi-z/tap/agent-switch || true
           agent-switch --version
