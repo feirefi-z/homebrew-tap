@@ -1,8 +1,8 @@
 class AgentSwitch < Formula
   desc "Run Claude Code on several subscriptions from one machine"
   homepage "https://github.com/feirefi-z/agent-switch"
-  url "https://github.com/feirefi-z/agent-switch/releases/download/v0.5.0/agent-switch-0.5.0.tgz"
-  sha256 "c4c71ef63e8765eb705c30b606817bb33c20ff4af7aa114ac3c4067acda9af09"
+  url "https://github.com/feirefi-z/agent-switch/releases/download/v0.6.0/agent-switch-0.6.0.tgz"
+  sha256 "7285fa19de55c7f9b6193b812b5e999414809f1fd1087e9645fcd5ea31011ec7"
   license "MIT"
 
   depends_on "node"
